@@ -93,6 +93,20 @@ const glassingService = {
     'In-house surfboard glassing by hand: fibreglass and resin lamination, standard to heavy-duty glass schedules, colour tints, resin swirls, gloss and satin finishes, full re-glass jobs and ding repairs from R500.',
 };
 
+const boardBuilder = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'PJD 3D Surfboard Builder',
+  url: `${SITE}/builder/`,
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript. The 3D view needs WebGL.',
+  description:
+    'Design a custom surfboard in 3D: choose the shape, length, width, thickness, tail, fins and colours, see the volume in litres, and send the board to Paul Jeggels for a quote.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'ZAR' },
+  provider: { '@id': ORG },
+};
+
 // path -> { title, description, image?, jsonLd? }
 export const ROUTES = {
   '/': {
@@ -124,6 +138,12 @@ export const ROUTES = {
     description:
       'Quality stock and pre-shaped surfboards by Paul Jeggels, ready to ride. Every board inspected and repaired. Based in Jeffreys Bay, delivery across South Africa.',
     jsonLd: [breadcrumb([{ name: 'Home', path: '/' }, { name: 'Stock', path: '/stock' }])],
+  },
+  '/builder': {
+    title: '3D Surfboard Builder: Design Your Custom Board Online | PJD',
+    description:
+      'Design your own custom surfboard in 3D. Pick a shape, set the size, tail, fins and colours, see the volume in litres, then send it to Paul Jeggels in Jeffreys Bay for a quote.',
+    jsonLd: [boardBuilder, breadcrumb([{ name: 'Home', path: '/' }, { name: '3D Board Builder', path: '/builder' }])],
   },
   '/contact': {
     title: 'Contact & Custom Board Quote — Paul Jeggels Designs, Jeffreys Bay',

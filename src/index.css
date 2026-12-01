@@ -26,6 +26,43 @@
   outline-offset: 2px;
 }
 
+/* Sliders in the board builder: a hairline track that fills in teal. */
+.pjd-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.pjd-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--color-pjd-teal) var(--fill, 50%), rgb(255 255 255 / 0.18) var(--fill, 50%));
+}
+.pjd-range::-moz-range-track {
+  height: 2px;
+  background: rgb(255 255 255 / 0.18);
+}
+.pjd-range::-moz-range-progress {
+  height: 2px;
+  background: var(--color-pjd-teal);
+}
+.pjd-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--color-pjd-cream);
+  border: 2px solid var(--color-pjd-teal);
+}
+.pjd-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-pjd-cream);
+  border: 2px solid var(--color-pjd-teal);
+}
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

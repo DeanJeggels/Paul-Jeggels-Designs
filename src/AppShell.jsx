@@ -9,6 +9,7 @@ import Services from './pages/Services';
 import Stock from './pages/Stock';
 import Contact from './pages/Contact';
 import Privacy from './pages/Privacy';
+import Builder from './pages/Builder';
 import { metaFor } from './seo-config';
 
 // Scroll to top + keep the document title correct on client-side navigation
@@ -43,6 +44,7 @@ const AppShell = () => {
           <Route path="/services" element={<Services />} />
           <Route path="/stock" element={<Stock />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/builder" element={<Builder />} />
           <Route path="/privacy" element={<Privacy />} />
         </Routes>
       </main>
