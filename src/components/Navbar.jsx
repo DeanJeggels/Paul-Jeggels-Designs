@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
+  { label: '3D Builder', href: '/builder/' },
   { label: 'Gallery', href: '/gallery/' },
   { label: 'Stock', href: '/stock/' },
   { label: 'Services', href: '/services/' },
@@ -42,7 +43,7 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-8">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -63,7 +64,7 @@ const Navbar = () => {
         {/* Mobile toggle */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-white p-2 cursor-pointer"
+          className="lg:hidden text-white p-2 cursor-pointer"
           aria-label={isOpen ? 'Close menu' : 'Open menu'}
         >
           {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -72,7 +73,7 @@ const Navbar = () => {
 
       {/* Mobile menu */}
       {isOpen && (
-        <div className="md:hidden bg-pjd-dark border-t border-white/10 px-6 py-6 flex flex-col gap-6">
+        <div className="lg:hidden bg-pjd-dark border-t border-white/10 px-6 py-6 flex flex-col gap-6">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}

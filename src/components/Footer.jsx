@@ -26,6 +26,7 @@ const Footer = () => {
           <p className="text-pjd-teal text-xs font-bold tracking-widest uppercase mb-5">Navigate</p>
           <div className="flex flex-col gap-3">
             {[
+              ['3D Board Builder', '/builder/'],
               ['Gallery', '/gallery/'],
               ['Stock Boards', '/stock/'],
               ['Services', '/services/'],

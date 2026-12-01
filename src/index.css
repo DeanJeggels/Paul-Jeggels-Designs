@@ -26,6 +26,61 @@
   outline-offset: 2px;
 }
 
+/* Sliders in the board builder: a hairline track that fills in teal. */
+.pjd-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.pjd-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--color-pjd-teal) var(--fill, 50%), rgb(255 255 255 / 0.18) var(--fill, 50%));
+}
+.pjd-range::-moz-range-track {
+  height: 2px;
+  background: rgb(255 255 255 / 0.18);
+}
+.pjd-range::-moz-range-progress {
+  height: 2px;
+  background: var(--color-pjd-teal);
+}
+.pjd-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--color-pjd-cream);
+  border: 2px solid var(--color-pjd-teal);
+}
+.pjd-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-pjd-cream);
+  border: 2px solid var(--color-pjd-teal);
+}
+
+/* Board builder: tell the browser what is pinned to the top of the screen, so
+   whatever it scrolls into view (a field that gets focus, a button reached
+   with the Tab key) lands below the pinned part and not underneath it.
+   Everywhere that is the site's 72px nav bar. Below desktop width the board
+   (40svh or 260px) and the 66px step bar are pinned under it as well, except
+   on the send step, where only the step bar is. 8px of air in each case. */
+html:has([data-builder-pin]) {
+  scroll-padding-top: 80px;
+}
+@media (max-width: 1023px) {
+  html:has([data-builder-pin="board"]) {
+    scroll-padding-top: calc(146px + max(40svh, 260px));
+  }
+  html:has([data-builder-pin="steps"]) {
+    scroll-padding-top: 146px;
+  }
+}
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

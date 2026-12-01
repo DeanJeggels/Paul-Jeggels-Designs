@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import CustomBuilder from '../components/CustomBuilder';
 import BoardQuiz from '../components/BoardQuiz';
 import HowItWorks from '../components/HowItWorks';
 import Testimonials from '../components/Testimonials';
@@ -11,7 +10,7 @@ import CoachingCrossSell from '../components/CoachingCrossSell';
 
 // ─── HERO ────────────────────────────────────────────────────────────────────
 
-const Hero = ({ onOpenQuiz, onOpenBuilder }) => (
+const Hero = ({ onOpenQuiz }) => (
     <section className="relative w-full min-h-screen bg-pjd-dark overflow-hidden flex items-center">
       {/* Background */}
       <div className="absolute inset-0 z-0">
@@ -68,12 +67,12 @@ const Hero = ({ onOpenQuiz, onOpenBuilder }) => (
           >
             Find My Board <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </button>
-          <button
-            onClick={onOpenBuilder}
-            className="text-white/50 text-sm font-bold tracking-widest uppercase hover:text-white transition-colors cursor-pointer font-body py-4"
+          <Link
+            to="/builder/"
+            className="text-white/70 text-sm font-bold tracking-widest uppercase hover:text-white transition-colors cursor-pointer font-body py-4"
           >
-            I already know my specs →
-          </button>
+            Or build it yourself in 3D →
+          </Link>
         </div>
       </div>
 
@@ -191,14 +190,12 @@ const AboutTeaser = () => (
 
 const Home = () => {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
-  const [isBuilderOpen, setIsBuilderOpen] = useState(false);
 
   return (
     <>
       {isQuizOpen && <BoardQuiz onClose={() => setIsQuizOpen(false)} />}
-      {isBuilderOpen && <CustomBuilder onClose={() => setIsBuilderOpen(false)} />}
 
-      <Hero onOpenQuiz={() => setIsQuizOpen(true)} onOpenBuilder={() => setIsBuilderOpen(true)} />
+      <Hero onOpenQuiz={() => setIsQuizOpen(true)} />
       <HowItWorks />
       <Testimonials />
       <GalleryTeaser onOpenQuiz={() => setIsQuizOpen(true)} />
