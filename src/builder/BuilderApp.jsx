@@ -83,7 +83,7 @@ export default function BuilderApp() {
   const pin = current.id !== 'send';
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,30vw)] lg:h-[calc(100vh-11rem)] lg:min-h-[540px] lg:max-h-[980px] border-y border-white/10">
+    <div data-builder-pin={pin ? 'board' : 'steps'} className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,30vw)] lg:h-[calc(100vh-11rem)] lg:min-h-[540px] lg:max-h-[980px] border-y border-white/10">
       {/* The board */}
       <div className={`${pin ? 'sticky top-[72px] z-20' : ''} h-[40svh] min-h-[260px] lg:static lg:h-auto lg:min-h-0 flex flex-col bg-pjd-dark`}>
         <div className="relative flex-1 min-h-0">
