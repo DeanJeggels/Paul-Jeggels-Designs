@@ -31,7 +31,11 @@ export async function notifyWorkflow(
       status = res.status
       // Let the connection go: nothing in the answer is used.
       await res.body?.cancel().catch(() => {})
-      if (res.ok) return status
+      if (res.ok) {
+        // One line for every lead that got through, so "was Paul emailed about this one?" can be answered from the log.
+        console.log(`Lead ${lead.id}: the email workflow took it (${res.status})`)
+        return status
+      }
       console.error(`Lead ${lead.id}: the email workflow answered ${res.status}`)
       if (res.status !== 401) return status
     }
