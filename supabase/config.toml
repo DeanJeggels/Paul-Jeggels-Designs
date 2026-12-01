@@ -2,6 +2,12 @@
 # (dplbfhwqbmnzmrncxain), read 18 Nov 2026. The website's forms call submit-lead without a login, so it must keep
 # verify_jwt = false: deployed with the CLI default (true), every enquiry would be refused with a 401. Keep this file in
 # step with the live settings, and deploy with: supabase functions deploy <name> --project-ref dplbfhwqbmnzmrncxain
+#
+# submit-lead reads the key it shows the n8n lead workflow from public.pjd_secrets (migration 005), not from a function
+# secret. When the CLI on this machine has no login for the CH-ISE project, the function is deployed through the
+# Supabase connection instead, as a short index.ts that imports handler.ts from this repository at one commit
+# (https://raw.githubusercontent.com/DeanJeggels/Paul-Jeggels-Designs/<commit>/supabase/functions/submit-lead/handler.ts),
+# so the live code is exactly that commit. A CLI deploy from this folder replaces it with the same code.
 project_id = "pauljeggelsdesigns"
 
 [functions.submit-lead]

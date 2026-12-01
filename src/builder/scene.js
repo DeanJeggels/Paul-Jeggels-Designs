@@ -418,6 +418,53 @@ export class BoardScene {
     }
   }
 
+  /**
+   * The board from a named angle as a JPEG data URL of exactly width x height, on white, for the spec sheet.
+   * closer < 1 moves the camera in: the fit allows for the board's whole bounding box, and from an angle the
+   * board itself leaves the corners of that box empty. The view on screen is put back as it was afterwards.
+   */
+  capture(viewName, width, height, closer = 1) {
+    const view = VIEWS[viewName];
+    const ratio = this.renderer.getPixelRatio();
+    const keep = {
+      w: this.canvas.width / ratio,
+      h: this.canvas.height / ratio,
+      aspect: this.camera.aspect,
+      position: this.camera.position.clone(),
+      quaternion: this.camera.quaternion.clone(),
+      target: this.controls.target.clone(),
+      flip: this.flip,
+    };
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(width, height, false);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    const { d, target } = this.fit(view);
+    this.place(view.az, view.el, d * closer, target, view.flip ? 1 : 0);
+    this.camera.updateMatrixWorld(true);
+    this.renderer.render(this.scene, this.camera);
+
+    const out = document.createElement('canvas');
+    out.width = width;
+    out.height = height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(this.canvas, 0, 0, width, height);
+
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.setSize(keep.w, keep.h, false);
+    this.camera.aspect = keep.aspect;
+    this.camera.updateProjectionMatrix();
+    this.camera.position.copy(keep.position);
+    this.camera.quaternion.copy(keep.quaternion);
+    this.controls.target.copy(keep.target);
+    this.pose.rotation.x = keep.flip * Math.PI;
+    this.flip = keep.flip;
+    this.dirty = true;
+    return out.toDataURL('image/jpeg', 0.86);
+  }
+
   /** The current view as a PNG data URL, on the page's dark backdrop. */
   snapshot(caption) {
     this.renderer.render(this.scene, this.camera);

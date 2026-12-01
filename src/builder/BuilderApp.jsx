@@ -32,6 +32,7 @@ export default function BuilderApp() {
   const [art, setArt] = useState(null);
   const changed = useRef(false);
   const panel = useRef(null);
+  const viewer = useRef(null);
 
   const update = useCallback((next) => {
     changed.current = true;
@@ -87,7 +88,7 @@ export default function BuilderApp() {
       {/* The board */}
       <div className={`${pin ? 'sticky top-[72px] z-20' : ''} h-[40svh] min-h-[260px] lg:static lg:h-auto lg:min-h-0 flex flex-col bg-pjd-dark`}>
         <div className="relative flex-1 min-h-0">
-          <Viewer state={state} measures={measures} art={art} view={view} onView={(name) => setView({ name })} />
+          <Viewer ref={viewer} state={state} measures={measures} art={art} view={view} onView={(name) => setView({ name })} />
         </div>
         <div className="shrink-0 grid grid-cols-4 gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-white/10 bg-pjd-dark">
           <Spec label="Length">{feetInches(state.length)}</Spec>
@@ -120,7 +121,7 @@ export default function BuilderApp() {
           {current.id === 'size' && <SizePanel state={state} set={set} measures={measures} />}
           {current.id === 'tail' && <TailPanel state={state} set={set} />}
           {current.id === 'design' && <DesignPanel state={state} set={set} side={side} setSide={setSide} art={art} setArt={setArt} />}
-          {current.id === 'send' && <SendPanel state={state} measures={measures} art={art} />}
+          {current.id === 'send' && <SendPanel state={state} measures={measures} art={art} getSpecImages={() => viewer.current?.specImages()} />}
         </div>
 
         {current.id !== 'send' && (

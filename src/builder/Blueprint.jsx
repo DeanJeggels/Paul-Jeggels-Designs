@@ -4,8 +4,11 @@ import { boardFunctions, outlineHalf, profile } from './geometry.js';
 import { finLayout, finBase } from './fins.js';
 import { feetInches, inchFraction, litres } from './format.js';
 
-const CREAM = '#F5F0E1';
-const TEAL = '#22b8d6';
+// Two sets of colours: cream on the site's dark background, and ink on paper for the spec sheet.
+const THEMES = {
+  dark: { line: '#F5F0E1', fill: 'rgba(245,240,225,0.07)', stringer: 'rgba(198,123,92,0.75)', small: 'rgba(245,240,225,0.6)', base: 'rgba(245,240,225,0.25)', dim: '#22b8d6', font: 'Cabin, sans-serif' },
+  print: { line: '#1C1917', fill: 'rgba(28,25,23,0.045)', stringer: 'rgba(150,90,60,0.9)', small: '#57534e', base: 'rgba(28,25,23,0.3)', dim: '#0e7490', font: 'Helvetica, Arial, sans-serif' },
+};
 
 // Closed plan-shape path from one half of the outline. project maps board
 // inches (x along, y across) to drawing units.
@@ -19,7 +22,8 @@ function planPath(half, project) {
  * The spec drawing: plan shape and side profile with the measurements a
  * shaper reads off a board. Also what shows when a device cannot run the 3D view.
  */
-export default function Blueprint({ state, measures, className = '' }) {
+export default function Blueprint({ state, measures, className = '', theme = 'dark' }) {
+  const c = THEMES[theme];
   const { model, tail, fins: finSetup, length, width, thickness } = state;
   const drawing = useMemo(() => {
     const spec = { model, tail, fins: finSetup, length, width, thickness };
@@ -41,16 +45,16 @@ export default function Blueprint({ state, measures, className = '' }) {
   const deck = prof.map((r) => `${X(r.x).toFixed(2)} ${(sideBase - r.deck).toFixed(2)}`);
   const bottom = prof.slice().reverse().map((r) => `${X(r.x).toFixed(2)} ${(sideBase - r.bottom).toFixed(2)}`);
 
-  const text = { fill: CREAM, fontSize: 1.55 * u, fontFamily: 'Cabin, sans-serif', fontWeight: 600 };
-  const small = { ...text, fontSize: 1.2 * u, fill: 'rgba(245,240,225,0.6)', fontWeight: 500, letterSpacing: 0.12 * u };
-  const dim = { stroke: TEAL, strokeWidth: 0.09 * u, fill: 'none' };
+  const text = { fill: c.line, fontSize: 1.55 * u, fontFamily: c.font, fontWeight: 600 };
+  const small = { ...text, fontSize: 1.2 * u, fill: c.small, fontWeight: 500, letterSpacing: 0.12 * u };
+  const dim = { stroke: c.dim, strokeWidth: 0.09 * u, fill: 'none' };
   const tick = (x, y0, y1) => <line x1={X(x)} y1={y0} x2={X(x)} y2={y1} {...dim} strokeDasharray={`${0.5 * u} ${0.4 * u}`} />;
 
   return (
     <svg viewBox={`0 0 ${boxW} ${boxH}`} className={className} role="img" aria-label={`Plan and side view of a ${feetInches(L)} ${MODELS[model].name.toLowerCase()}`}>
       {/* Plan */}
-      <path d={planPath(half, (x, y) => [X(x), planMid - y])} fill="rgba(245,240,225,0.07)" stroke={CREAM} strokeWidth={0.13 * u} strokeLinejoin="round" />
-      <line x1={X(f.edgeX(0))} y1={planMid} x2={X(L)} y2={planMid} stroke="rgba(198,123,92,0.75)" strokeWidth={0.1 * u} />
+      <path d={planPath(half, (x, y) => [X(x), planMid - y])} fill={c.fill} stroke={c.line} strokeWidth={0.13 * u} strokeLinejoin="round" />
+      <line x1={X(f.edgeX(0))} y1={planMid} x2={X(L)} y2={planMid} stroke={c.stringer} strokeWidth={0.1 * u} />
       {fins.map((fin, i) => {
         const b = finBase(fin);
         const ang = (Math.atan2(fin.side * Math.sin(fin.toe), Math.cos(fin.toe)) * 180) / Math.PI;
@@ -58,7 +62,7 @@ export default function Blueprint({ state, measures, className = '' }) {
           <rect
             key={i}
             x={X(fin.x)} y={planMid - fin.y - 0.14 * u} width={b} height={0.28 * u} rx={0.1 * u}
-            fill={fin.ghost ? 'none' : CREAM} stroke={CREAM} strokeWidth={0.06 * u} opacity={0.75}
+            fill={fin.ghost ? 'none' : c.line} stroke={c.line} strokeWidth={0.06 * u} opacity={0.75}
             transform={`rotate(${ang} ${X(fin.x)} ${planMid - fin.y})`}
           />
         );
@@ -84,8 +88,8 @@ export default function Blueprint({ state, measures, className = '' }) {
       </text>
 
       {/* Side profile */}
-      <line x1={X(0)} y1={sideBase} x2={X(L)} y2={sideBase} stroke="rgba(245,240,225,0.25)" strokeWidth={0.06 * u} strokeDasharray={`${0.6 * u} ${0.5 * u}`} />
-      <path d={`M${deck.join('L')}L${bottom.join('L')}Z`} fill="rgba(245,240,225,0.07)" stroke={CREAM} strokeWidth={0.13 * u} strokeLinejoin="round" />
+      <line x1={X(0)} y1={sideBase} x2={X(L)} y2={sideBase} stroke={c.base} strokeWidth={0.06 * u} strokeDasharray={`${0.6 * u} ${0.5 * u}`} />
+      <path d={`M${deck.join('L')}L${bottom.join('L')}Z`} fill={c.fill} stroke={c.line} strokeWidth={0.13 * u} strokeLinejoin="round" />
       <text x={X(0)} y={sideBase + 3.2 * u} {...small}>TAIL ROCKER {measures.tailRocker.toFixed(1)}&quot;</text>
       <text x={X(L / 2)} y={sideBase + 3.2 * u} textAnchor="middle" {...small}>THICKNESS {inchFraction(thickness)}</text>
       <text x={X(L)} y={sideBase + 3.2 * u} textAnchor="end" {...small}>NOSE ROCKER {measures.noseRocker.toFixed(1)}&quot;</text>

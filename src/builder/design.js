@@ -44,6 +44,38 @@ export const LAYOUTS = {
   swirl: { name: 'Swirl', colors: ['Colour 1', 'Colour 2', 'Colour 3'], seed: true },
 };
 
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/**
+ * The real sizes, in inches, behind a layout's one slider. The painter draws from these and the spec sheet prints
+ * them, so what Paul reads is what the customer saw.
+ */
+export function layoutSizes(look) {
+  const a = look.amount ?? 0.5;
+  return {
+    rail: lerp(1.1, 3.4, a), // rails: width of the coloured rail
+    bandMargin: 0.85, // bands: clear strip between the edge and the outer band
+    band: lerp(1, 2.5, a), // bands: width of each band
+    dipReach: lerp(0.14, 0.62, a), // dip: how far along the board, as a share of its length
+    dipLine: 0.75, // dip: width of the line along its edge
+    stripe: lerp(1.2, 5.5, a), // stripes: width of the centre stripe
+    pinstripe: 0.42, // stripes: width of each pinstripe
+    pinstripeGap: 0.5, // stripes: gap between the stripe and each pinstripe
+  };
+}
+
+/** How far in from the edge a pinline sits for this look, in inches. */
+export function pinlineInset(look) {
+  const s = layoutSizes(look);
+  if (look.layout === 'rails') return s.rail;
+  if (look.layout === 'bands') return s.bandMargin + 2 * s.band;
+  return 1.4;
+}
+
+export const PINLINE_WIDTH = 0.14;
+export const LAP = 1.15; // how far a tinted lamination wraps onto the other side
+export const RAIL_WRAP_MAX = 1.6; // a rail colour wraps no further than this onto the bottom
+
 export const LOGO_SPOTS = [
   ['nose', 'Nose'],
   ['mid', 'Middle'],
