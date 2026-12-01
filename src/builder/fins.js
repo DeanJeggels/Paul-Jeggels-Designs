@@ -177,3 +177,9 @@ export function buildFins(spec, f) {
 
 /** Length of a fin's base, for drawing its box on the bottom. */
 export const finBase = (fin) => SHAPES[fin.shape].base * fin.scale;
+
+/** A fin's base length and depth in inches, for the spec sheet. */
+export function finSize(fin) {
+  const shape = SHAPES[fin.shape];
+  return { base: shape.base * fin.scale, depth: shape.le[3][1] * fin.scale };
+}

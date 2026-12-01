@@ -293,7 +293,7 @@ export const DesignPanel = ({ state, set, side, setSide, art, setArt }) => {
           </div>
         )}
         <p className="text-white/60 text-xs mt-3 font-body">
-          The picture stays on your device. It shows Paul where you want it, and he will ask you for the file itself.
+          Paul sees your picture on the board in the spec sheet he gets, so he knows where you want it. He will ask you for the original file.
         </p>
       </div>
 

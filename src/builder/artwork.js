@@ -7,13 +7,11 @@ import { TEX_PAD, boardFunctions, outlineHalf } from './geometry.js';
 import { finLayout, finBase } from './fins.js';
 import { makeNoise } from './noise.js';
 import { dims, litres } from './format.js';
-import { FOAM } from './design.js';
+import { FOAM, LAP, PINLINE_WIDTH, RAIL_WRAP_MAX, layoutSizes, pinlineInset } from './design.js';
 
 const STRINGER = 'rgba(140, 102, 62, 0.6)';
 const PENCIL = 'rgba(58, 54, 50, 0.82)';
-const LAP = 1.15; // how far a tinted lamination wraps onto the other side
 
-const lerp = (a, b, t) => a + (b - a) * t;
 const real = (c) => (c && c !== 'clear' ? c : null);
 const rgb = (hex) => {
   const n = parseInt(hex.slice(1), 16);
@@ -184,43 +182,42 @@ export function paintBoard(canvas, { spec, design, volume, logo, art, quality = 
   };
 
   // The colour work for one look, drawn in solid colour onto the scratch layer.
-  // Returns how far in from the rail the look's own edge sits, for the pinline.
+  // The sizes come from design.js, which the spec sheet reads too.
   const paintLook = (c, look) => {
     const [c1, c2, c3] = look.colors.map(real);
-    const amount = look.amount ?? 0.5;
+    const size = layoutSizes(look);
     switch (look.layout) {
       case 'tint':
         if (c1) fillAll(c, c1);
-        return 1.4;
+        return;
       case 'rails': {
-        const w = lerp(1.1, 3.4, amount);
         if (c2) fillAll(c, c2);
-        if (c1) band(c, 2 * w, c1);
-        return w;
+        if (c1) band(c, 2 * size.rail, c1);
+        return;
       }
       case 'bands': {
-        const margin = 0.85;
-        const w = lerp(1, 2.5, amount);
+        const margin = size.bandMargin;
+        const w = size.band;
         if (c2) band(c, 2 * (margin + 2 * w), c2);
         else erase(c, () => band(c, 2 * (margin + 2 * w), '#000'));
         if (c1) band(c, 2 * (margin + w), c1);
         else erase(c, () => band(c, 2 * (margin + w), '#000'));
         erase(c, () => band(c, 2 * margin, '#000'));
-        return margin + 2 * w;
+        return;
       }
       case 'fade': {
         const g = c.createLinearGradient(0, 0, L, 0);
         const a = c1 || c2;
         const b = c2 || c1;
-        if (!a) return 1.4;
+        if (!a) return;
         const fadeOut = (hex) => `rgba(${rgb(hex).join(',')},0)`;
         g.addColorStop(0.08, c1 || fadeOut(b));
         g.addColorStop(0.92, c2 || fadeOut(a));
         fillAll(c, g);
-        return 1.4;
+        return;
       }
       case 'dip': {
-        const reach = lerp(0.14, 0.62, amount) * L;
+        const reach = size.dipReach * L;
         const slant = S * 0.28;
         const nose = look.end !== 'tail';
         const edge = nose ? L - reach : reach;
@@ -235,21 +232,21 @@ export function paintBoard(canvas, { spec, design, volume, logo, art, quality = 
           c.fill();
         };
         const dir = nose ? -1 : 1;
-        if (c2) { c.fillStyle = c2; shape(dir * 0.75); }
+        if (c2) { c.fillStyle = c2; shape(dir * size.dipLine); }
         if (c1) { c.fillStyle = c1; shape(0); } else erase(c, () => shape(0));
-        return 1.4;
+        return;
       }
       case 'stripes': {
-        const w = lerp(1.2, 5.5, amount);
-        const pin = 0.42;
-        const gap = 0.5;
+        const w = size.stripe;
+        const pin = size.pinstripe;
+        const gap = size.pinstripeGap;
         if (c2) {
           c.fillStyle = c2;
           c.fillRect(-1, w / 2 + gap, L + 2, pin);
           c.fillRect(-1, -w / 2 - gap - pin, L + 2, pin);
         }
         if (c1) { c.fillStyle = c1; c.fillRect(-1, -w / 2, L + 2, w); }
-        return 1.4;
+        return;
       }
       case 'swirl': {
         const cols = [c1, c2, c3].map((x) => x || 'clear');
@@ -257,10 +254,9 @@ export function paintBoard(canvas, { spec, design, volume, logo, art, quality = 
         const img = swirlCanvas(cols, look.seed || 1, sw, Math.round(sw / 4));
         c.imageSmoothingQuality = 'high';
         c.drawImage(img, 0, -S, L, 2 * S);
-        return 1.4;
+        return;
       }
       default:
-        return 1.4;
     }
   };
 
@@ -308,13 +304,13 @@ export function paintBoard(canvas, { spec, design, volume, logo, art, quality = 
 
     // This side's own colour work.
     freshLayer();
-    const inset = paintLook(lctx, face.look);
+    paintLook(lctx, face.look);
     lay();
 
     // What the other side's lamination or rail spray brings around the rail.
     if (face.id === 'bottom') {
       const deck = design.deck;
-      const wrap = { tint: LAP, swirl: LAP, fade: LAP, rails: Math.min(lerp(1.1, 3.4, deck.amount ?? 0.5), 1.6) }[deck.layout];
+      const wrap = { tint: LAP, swirl: LAP, fade: LAP, rails: Math.min(layoutSizes(deck).rail, RAIL_WRAP_MAX) }[deck.layout];
       const sameRails = design.bottom.same && deck.layout === 'rails';
       if (wrap && !sameRails) {
         freshLayer();
@@ -333,9 +329,9 @@ export function paintBoard(canvas, { spec, design, volume, logo, art, quality = 
     // Pinline, drawn in solid colour on top.
     if (design.pinline?.on) {
       freshLayer();
-      const at = Math.max(inset, 0.6);
-      band(lctx, 2 * (at + 0.07), design.pinline.color);
-      erase(lctx, () => band(lctx, 2 * (at - 0.07), '#000'));
+      const at = pinlineInset(face.look);
+      band(lctx, 2 * (at + PINLINE_WIDTH / 2), design.pinline.color);
+      erase(lctx, () => band(lctx, 2 * (at - PINLINE_WIDTH / 2), '#000'));
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(layer, 0, top, CW, CH / 2, 0, top, CW, CH / 2);

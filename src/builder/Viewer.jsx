@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Camera, Minus, Plus, Ruler, Rotate3d } from 'lucide-react';
 import Blueprint from './Blueprint.jsx';
 import { paintBoard } from './artwork.js';
 import { boardFor, outlineHalf } from './geometry.js';
 import { buildFins } from './fins.js';
+import { drawingImage, flatViews } from './exportImages.jsx';
 import { dims, litres } from './format.js';
 
 const VIEWS = [
@@ -24,7 +25,7 @@ const round = 'w-9 h-9 grid place-items-center bg-black/35 backdrop-blur-sm bord
  * The board itself: the 3D view, with the spec drawing as the other view and
  * as the fallback where WebGL is not available.
  */
-export default function Viewer({ state, measures, art, view, onView }) {
+export default function Viewer({ ref, state, measures, art, view, onView }) {
   const wrap = useRef(null);
   const canvas = useRef(null);
   const scene = useRef(null);
@@ -150,6 +151,33 @@ export default function Viewer({ state, measures, art, view, onView }) {
     opening.current = false;
     scene.current?.setView(view.name);
   }, [ready, view]);
+
+  // Pictures for the spec sheet that goes to Paul. Each is made on its own, so one that fails (no WebGL, say)
+  // leaves the others, and a sheet with no pictures at all still carries every number and colour.
+  useImperativeHandle(ref, () => ({
+    async specImages() {
+      const images = {};
+      try {
+        Object.assign(images, flatViews(state, measures, logo, art));
+      } catch {
+        // No flat views.
+      }
+      try {
+        images.drawing = await drawingImage(state, measures);
+      } catch {
+        // No drawing.
+      }
+      try {
+        if (mode === '3d' && scene.current) {
+          images.view = scene.current.capture('free', 1500, 600, 0.72);
+          images.fins = scene.current.capture('fins', 1200, 600, 0.86);
+        }
+      } catch {
+        // No 3D pictures.
+      }
+      return images;
+    },
+  }), [state, measures, logo, art, mode]);
 
   const save = () => {
     const url = scene.current?.snapshot(`Paul Jeggels Designs   ${dims(state)}   ${litres(measures.volume)} L`);
