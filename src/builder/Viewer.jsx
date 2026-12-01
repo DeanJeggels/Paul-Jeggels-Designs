@@ -175,6 +175,12 @@ export default function Viewer({ ref, state, measures, art, view, onView }) {
       } catch {
         // No 3D pictures.
       }
+      // Far more than any real board needs (about 0.4 MB), and inside what the lead function accepts. If a set is
+      // ever bigger, the pictures the sheet can best do without go first: every number and colour is still in it.
+      const size = () => Object.values(images).reduce((n, s) => n + s.length, 0);
+      for (const key of ['fins', 'view', 'drawing']) {
+        if (size() > 2_000_000) delete images[key];
+      }
       return images;
     },
   }), [state, measures, logo, art, mode]);

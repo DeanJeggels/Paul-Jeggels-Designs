@@ -60,6 +60,11 @@ const Privacy = () => (
             board details you choose to share, such as your height, weight, the waves you surf, board size, fin
             setup and glassing preferences;
           </li>
+          <li>
+            the board you design in the 3D builder: its shape, sizes and colours, pictures of it, and any artwork
+            you add to it. These are put into a PDF spec sheet that is emailed to Paul. The pictures are not kept
+            in our database;
+          </li>
           <li>which form you used;</li>
           <li>
             whether you reached this site from one of our Google ads, and the ad keyword your search matched, or from
