@@ -65,9 +65,11 @@ export default function BuilderApp() {
     setView({ name: STEPS[i].id === 'design' ? side : STEPS[i].view });
     // On a phone the steps sit below the board: bring the top of the new step into view.
     if (panel.current && window.matchMedia('(max-width: 1023px)').matches) {
-      const pinned = 72 + Math.max(260, window.innerHeight * 0.4); // the nav bar plus the board above the steps
+      const form = STEPS[i].id === 'send';
+      // What stays pinned above the step: the nav bar, and the board except on the form.
+      const pinned = form ? 72 : 72 + Math.max(260, window.innerHeight * 0.4);
       const top = panel.current.getBoundingClientRect().top + window.scrollY - pinned;
-      if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+      if (form || window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
     }
   };
   const setSide = (s) => {
@@ -76,11 +78,14 @@ export default function BuilderApp() {
   };
 
   const current = STEPS[step];
+  // On a phone the board stays pinned in view while it is being changed. On
+  // the last step it lets go, so the form and the keyboard get the screen.
+  const pin = current.id !== 'send';
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,30vw)] lg:h-[calc(100vh-11rem)] lg:min-h-[540px] lg:max-h-[980px] border-y border-white/10">
       {/* The board */}
-      <div className="sticky top-[72px] z-20 h-[40svh] min-h-[260px] lg:static lg:h-auto lg:min-h-0 flex flex-col bg-pjd-dark">
+      <div className={`${pin ? 'sticky top-[72px] z-20' : ''} h-[40svh] min-h-[260px] lg:static lg:h-auto lg:min-h-0 flex flex-col bg-pjd-dark`}>
         <div className="relative flex-1 min-h-0">
           <Viewer state={state} measures={measures} art={art} view={view} onView={(name) => setView({ name })} />
         </div>
@@ -94,7 +99,7 @@ export default function BuilderApp() {
 
       {/* The steps */}
       <div ref={panel} className="flex flex-col lg:min-h-0 lg:border-l border-white/10 bg-pjd-dark">
-        <nav className="sticky top-[calc(72px+max(40svh,260px))] z-10 lg:static shrink-0 flex overflow-x-auto scrollbar-hide border-b border-white/10 bg-pjd-dark" aria-label="Builder steps">
+        <nav className={`sticky ${pin ? 'top-[calc(72px+max(40svh,260px))]' : 'top-[72px]'} z-10 lg:static shrink-0 flex overflow-x-auto scrollbar-hide border-b border-white/10 bg-pjd-dark`} aria-label="Builder steps">
           {STEPS.map((s, i) => (
             <button
               key={s.id}
